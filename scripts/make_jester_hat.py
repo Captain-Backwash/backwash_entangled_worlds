@@ -11,6 +11,7 @@ The colors here are markers: noita_proxy swaps them for the player's choice, see
 Needs Pillow. Usage: python scripts/make_jester_hat.py
 """
 
+import math
 import re
 from pathlib import Path
 
@@ -51,6 +52,20 @@ def find_face(frame):
     return None
 
 
+def horn_sway(name, frame, count):
+    """How many pixels the tips of the left and right horn hang lower (or higher) than usual."""
+    bias, swing, cycles = 0, 1, 1
+    if name in ("walk", "run", "burn", "walk_backwards", "walk_crouched", "run_crouched", "walk_backwards_crouched"):
+        swing, cycles = 2, 2  # one bounce for each step
+    elif name in ("jump_fall", "fly_idle", "fly_move"):
+        bias = -1  # air pushes them up
+    elif name in ("jump_up", "land"):
+        bias = 1
+    phase = 2 * math.pi * cycles * frame / count
+    # The right horn trails behind, so that they don't look like one stiff piece.
+    return bias + swing * math.sin(phase), bias + swing * math.sin(phase - 1.2)
+
+
 def is_face(pixel):
     return pixel[3] > 0 and all(abs(a - b) <= 6 for a, b in zip(pixel, FACE))
 
@@ -60,23 +75,23 @@ def main():
     xml = (PLAYER / "unmodified.xml").read_text()
     animations = [dict(re.findall(r'(\w+)="([^"]*)"', tag)) for tag in re.findall(r"<RectAnimation(.*?)>", xml, re.S)]
 
-    rows = {}  # source rectangle -> (y in our sheet, frames); several animations share frames
+    rows = {}  # animation name -> (y in our sheet, frames)
     height = width = 0
     for anim in animations:
-        x0, y0, w, h, count, per_row = key = tuple(
+        x0, y0, w, h, count, per_row = (
             int(anim[k]) for k in ("pos_x", "pos_y", "frame_width", "frame_height", "frame_count", "frames_per_row")
         )
-        if key in rows:
-            continue
         assert count <= per_row, anim["name"]
         frames = [player.crop((x0 + i * w, y0, x0 + (i + 1) * w, y0 + h)) for i in range(count)]
-        rows[key] = (height, frames)
+        rows[anim["name"]] = (height, frames)
         height += h + PAD_TOP + 1
         width = max(width, count * (w + PAD_LEFT + PAD_RIGHT))
 
     sheet = Image.new("RGBA", (width, height))
-    for (_, _, w, _, _, _), (y, frames) in rows.items():
+    for name, (y, frames) in rows.items():
         for i, frame in enumerate(frames):
+            w = frame.width
+            sway = horn_sway(name, i, len(frames))
             face = find_face(frame)
             if face is None:
                 continue
@@ -85,7 +100,10 @@ def main():
                 for dx, char in enumerate(line):
                     px = PAD_LEFT + face[0] + dx - HAT_ORIGIN[0]
                     py = PAD_TOP + face[1] + dy - HAT_ORIGIN[1]
-                    if char != "." and 0 <= px < w + PAD_LEFT + PAD_RIGHT and py >= 0:
+                    # Horns bend: tips move the most, the middle of the hat stays in place.
+                    from_middle = dx - HAT_ORIGIN[0]
+                    py += round(sway[from_middle > 0] * abs(from_middle) / HAT_ORIGIN[0])
+                    if char != "." and 0 <= px < w + PAD_LEFT + PAD_RIGHT and 0 <= py < frame.height + PAD_TOP:
                         sheet.putpixel((left + px, y + py), COLORS[char])
     sheet.save(PLAYER / "jester_hat.png", optimize=True)
 
@@ -98,14 +116,12 @@ def main():
         "    >",
     ]
     for anim in animations:
-        key = tuple(
-            int(anim[k]) for k in ("pos_x", "pos_y", "frame_width", "frame_height", "frame_count", "frames_per_row")
-        )
+        y, frames = rows[anim["name"]]
         anim |= {
             "pos_x": 0,
-            "pos_y": rows[key][0],
-            "frame_width": key[2] + PAD_LEFT + PAD_RIGHT,
-            "frame_height": key[3] + PAD_TOP,
+            "pos_y": y,
+            "frame_width": frames[0].width + PAD_LEFT + PAD_RIGHT,
+            "frame_height": frames[0].height + PAD_TOP,
             "frames_per_row": anim["frame_count"],
         }
         out += ["    <RectAnimation"] + [f'        {k}="{v}"' for k, v in anim.items()] + ["    ></RectAnimation>"]

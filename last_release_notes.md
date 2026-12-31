@@ -1,4 +1,4 @@
-## Backwash Entangled Worlds v100.0.1
+## Backwash Entangled Worlds v100.0.2
 
 A simple fork of [Noita Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds) v1.6.8 by IntQuant and contributors, who made the mod. This fork only adds:
 
@@ -7,7 +7,14 @@ A simple fork of [Noita Entangled Worlds](https://github.com/IntQuant/noita_enta
 - An option to share only gold gains, with separate spending
 - Two-horned, two-colored jester hat
 
-This is the first release, and the new features haven't been tested much in the game yet. Please report problems with it here, not to the original developers.
+### New in v100.0.2
+
+- Portals could still teleport players on their own in portal revive mode. Their teleporter is now removed completely
+- Dead players are also revived when everyone alive gets inside the next holy mountain without a portal
+- A message at the start of the run tells whether portal revive is on
+- The jester hat jiggles
+
+The new features haven't been tested much in the game yet. Please report problems with it here, not to the original developers.
 
 ## Installation
 

@@ -32,7 +32,7 @@
         frames_per_row="6"
         name="run"
         pos_x="0"
-        pos_y="27"
+        pos_y="54"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -42,7 +42,7 @@
         frames_per_row="6"
         name="burn"
         pos_x="0"
-        pos_y="27"
+        pos_y="81"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -53,7 +53,7 @@
         loop="0"
         name="jump_up"
         pos_x="0"
-        pos_y="54"
+        pos_y="108"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -64,7 +64,7 @@
         loop="0"
         name="jump_fall"
         pos_x="0"
-        pos_y="81"
+        pos_y="135"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -75,7 +75,7 @@
         loop="0"
         name="land"
         pos_x="0"
-        pos_y="108"
+        pos_y="162"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -85,7 +85,7 @@
         frames_per_row="4"
         name="fly_idle"
         pos_x="0"
-        pos_y="135"
+        pos_y="189"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -95,7 +95,7 @@
         frames_per_row="4"
         name="fly_move"
         pos_x="0"
-        pos_y="162"
+        pos_y="216"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -106,7 +106,7 @@
         frames_per_row="4"
         name="knockback"
         pos_x="0"
-        pos_y="190"
+        pos_y="244"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -117,7 +117,7 @@
         frames_per_row="4"
         name="swim_idle"
         pos_x="0"
-        pos_y="218"
+        pos_y="272"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -128,7 +128,7 @@
         frames_per_row="5"
         name="swim_move"
         pos_x="0"
-        pos_y="246"
+        pos_y="300"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -140,7 +140,7 @@
         loop="0"
         name="attack"
         pos_x="0"
-        pos_y="274"
+        pos_y="328"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -152,7 +152,7 @@
         loop="0"
         name="kick"
         pos_x="0"
-        pos_y="274"
+        pos_y="356"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -164,7 +164,7 @@
         loop="0"
         name="kick_alt"
         pos_x="0"
-        pos_y="302"
+        pos_y="384"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -176,7 +176,7 @@
         loop="0"
         name="lower_head"
         pos_x="0"
-        pos_y="330"
+        pos_y="412"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -187,7 +187,7 @@
         loop="0"
         name="raise_head"
         pos_x="0"
-        pos_y="357"
+        pos_y="439"
     ></RectAnimation>
     <RectAnimation
         frame_count="11"
@@ -197,7 +197,7 @@
         frames_per_row="11"
         name="eat"
         pos_x="0"
-        pos_y="384"
+        pos_y="466"
     ></RectAnimation>
     <RectAnimation
         frame_count="1"
@@ -207,7 +207,7 @@
         frames_per_row="1"
         name="crouch"
         pos_x="0"
-        pos_y="411"
+        pos_y="493"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -217,7 +217,7 @@
         frames_per_row="6"
         name="walk_backwards"
         pos_x="0"
-        pos_y="438"
+        pos_y="520"
     ></RectAnimation>
     <RectAnimation
         frame_count="5"
@@ -228,7 +228,7 @@
         loop="0"
         name="move_item_stash"
         pos_x="0"
-        pos_y="465"
+        pos_y="547"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -239,7 +239,7 @@
         loop="0"
         name="move_item"
         pos_x="0"
-        pos_y="492"
+        pos_y="574"
     ></RectAnimation>
     <RectAnimation
         frame_count="5"
@@ -250,7 +250,7 @@
         loop="0"
         name="throw_old"
         pos_x="0"
-        pos_y="519"
+        pos_y="601"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -260,7 +260,7 @@
         frames_per_row="6"
         name="stand_crouched"
         pos_x="0"
-        pos_y="546"
+        pos_y="628"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -270,7 +270,7 @@
         frames_per_row="6"
         name="walk_crouched"
         pos_x="0"
-        pos_y="573"
+        pos_y="655"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -280,7 +280,7 @@
         frames_per_row="6"
         name="run_crouched"
         pos_x="0"
-        pos_y="573"
+        pos_y="682"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -290,7 +290,7 @@
         frames_per_row="6"
         name="walk_backwards_crouched"
         pos_x="0"
-        pos_y="600"
+        pos_y="709"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -301,7 +301,7 @@
         loop="0"
         name="kick_crouched"
         pos_x="0"
-        pos_y="627"
+        pos_y="736"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -313,7 +313,7 @@
         loop="0"
         name="kick_alt_crouched"
         pos_x="0"
-        pos_y="655"
+        pos_y="764"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -325,7 +325,7 @@
         loop="0"
         name="throw_crouched"
         pos_x="0"
-        pos_y="683"
+        pos_y="792"
     ></RectAnimation>
     <RectAnimation
         frame_count="5"
@@ -336,7 +336,7 @@
         loop="0"
         name="rise"
         pos_x="0"
-        pos_y="710"
+        pos_y="819"
     ></RectAnimation>
     <RectAnimation
         frame_count="5"
@@ -347,7 +347,7 @@
         loop="0"
         name="throw"
         pos_x="0"
-        pos_y="737"
+        pos_y="846"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -357,7 +357,7 @@
         frames_per_row="4"
         name="slide"
         pos_x="0"
-        pos_y="764"
+        pos_y="873"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -368,7 +368,7 @@
         loop="0"
         name="slide_end"
         pos_x="0"
-        pos_y="791"
+        pos_y="900"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -378,7 +378,7 @@
         frames_per_row="4"
         name="slide_crouched"
         pos_x="0"
-        pos_y="818"
+        pos_y="927"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -389,7 +389,7 @@
         loop="0"
         name="slide_end_crouched"
         pos_x="0"
-        pos_y="845"
+        pos_y="954"
     ></RectAnimation>
     <RectAnimation
         frame_count="2"
@@ -400,7 +400,7 @@
         loop="0"
         name="slide_start"
         pos_x="0"
-        pos_y="872"
+        pos_y="981"
     ></RectAnimation>
     <RectAnimation
         frame_count="2"
@@ -411,7 +411,7 @@
         loop="0"
         name="slide_start_crouched"
         pos_x="0"
-        pos_y="899"
+        pos_y="1008"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -422,7 +422,7 @@
         loop="0"
         name="hurt"
         pos_x="0"
-        pos_y="926"
+        pos_y="1035"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -433,7 +433,7 @@
         loop="0"
         name="hurt_swim"
         pos_x="0"
-        pos_y="953"
+        pos_y="1062"
     ></RectAnimation>
     <RectAnimation
         frame_count="3"
@@ -444,7 +444,7 @@
         loop="0"
         name="hurt_fly"
         pos_x="0"
-        pos_y="953"
+        pos_y="1089"
     ></RectAnimation>
     <RectAnimation
         frame_count="9"
@@ -455,7 +455,7 @@
         loop="0"
         name="grab_item"
         pos_x="0"
-        pos_y="980"
+        pos_y="1116"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -465,7 +465,7 @@
         frames_per_row="6"
         name="idle_hold"
         pos_x="0"
-        pos_y="1007"
+        pos_y="1143"
     ></RectAnimation>
     <RectAnimation
         frame_count="10"
@@ -476,7 +476,7 @@
         loop="0"
         name="throw_item"
         pos_x="0"
-        pos_y="1034"
+        pos_y="1170"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -488,7 +488,7 @@
         loop="0"
         name="push_start"
         pos_x="0"
-        pos_y="1062"
+        pos_y="1198"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -498,7 +498,7 @@
         frames_per_row="6"
         name="push"
         pos_x="0"
-        pos_y="1089"
+        pos_y="1225"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -509,7 +509,7 @@
         loop="0"
         name="cough"
         pos_x="0"
-        pos_y="1116"
+        pos_y="1252"
     ></RectAnimation>
     <RectAnimation
         frame_count="21"
@@ -520,7 +520,7 @@
         loop="0"
         name="intro_stand_up"
         pos_x="0"
-        pos_y="1143"
+        pos_y="1279"
         has_offset="1"
         offset_x="10"
         offset_y="14"
@@ -535,7 +535,7 @@
         loop="1"
         name="intro_sleep"
         pos_x="0"
-        pos_y="1173"
+        pos_y="1309"
         has_offset="1"
         offset_x="10"
         offset_y="14"
@@ -549,7 +549,7 @@
         loop="0"
         name="throw_small"
         pos_x="0"
-        pos_y="1203"
+        pos_y="1339"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -560,7 +560,7 @@
         loop="0"
         name="telekinesis_grab_start"
         pos_x="0"
-        pos_y="1230"
+        pos_y="1366"
     ></RectAnimation>
     <RectAnimation
         frame_count="6"
@@ -571,7 +571,7 @@
         loop="0"
         name="telekinesis_grab_start_crouched"
         pos_x="0"
-        pos_y="1257"
+        pos_y="1393"
     ></RectAnimation>
     <RectAnimation
         frame_count="4"
@@ -582,7 +582,7 @@
         loop="0"
         name="telekinesis_throw"
         pos_x="0"
-        pos_y="1284"
+        pos_y="1420"
         shrink_by_one_pixel="1"
     ></RectAnimation>
     <RectAnimation
@@ -594,7 +594,7 @@
         loop="0"
         name="telekinesis_throw_crouched"
         pos_x="0"
-        pos_y="1312"
+        pos_y="1448"
         shrink_by_one_pixel="1"
     ></RectAnimation>
 </Sprite>
