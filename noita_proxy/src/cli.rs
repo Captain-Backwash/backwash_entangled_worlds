@@ -140,6 +140,7 @@ fn cli_setup(
             cosmetics: cosmetics.into(),
             colors: appearance.player_color,
             invert_border: appearance.invert_border,
+            jester_hat: appearance.jester_hat,
         },
         noita_port: 21251,
     };

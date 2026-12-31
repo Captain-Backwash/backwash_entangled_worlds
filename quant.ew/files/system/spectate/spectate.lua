@@ -390,7 +390,11 @@ function spectate.on_world_update()
     set_camera_pos()
     ctx.spectating_over_peer_id = camera_player_id
 
-    if GameHasFlagRun("ew_flag_notplayer_active") and not has_switched and not ctx.proxy_opt.no_notplayer then
+    if
+        GameHasFlagRun("ew_flag_notplayer_active")
+        and not has_switched
+        and (not ctx.proxy_opt.no_notplayer or ctx.proxy_opt.portal_revive)
+    then
         GuiStartFrame(gui)
         GuiZSet(gui, 11)
         local w, h = GuiGetScreenDimensions(gui)

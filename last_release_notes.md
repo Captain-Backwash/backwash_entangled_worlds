@@ -1,29 +1,16 @@
-## Noita Entangled Worlds v1.6.8
+## Backwash Entangled Worlds v100.0.0
 
-Supposedly fixes crash-on-start introduced in v1.6.7
+A simple fork of [Noita Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds) v1.6.8 by IntQuant and contributors, who made the mod. This fork only adds:
 
-## Accepted pull requests (since v1.6.6)
+- Portal revive mode, Risk of Rain style: everyone alive has to stand at a portal to move on, and the dead are revived in the next holy mountain
+- More friendly fire options: damage percentage, separate switches per damage kind, safe holy mountains, spell list
+- An option to share only gold gains, with separate spending
+- Two-horned, two-colored jester hat
 
-- ci: pin ewext's nightly to 2026-10-02, before native TLS on windows-gnu by @rdeaton in #530
-- Drop explosion budget by @rdeaton in #529
-- Fix for heart tablet making players invisible etc. by @rdeaton in #528
-- Turn the Rust game decode on by default by @rdeaton in #527
-- fix(cli): honor --exe-path before Steam auto-detection by @fisHarly0 in #525
+This is the first release, and the new features haven't been tested much in the game yet. Please report problems with it here, not to the original developers.
+
 ## Installation
 
+Download and unpack `noita_proxy-win.zip` or `noita_proxy-linux.zip`, depending on your OS. After that, launch the proxy. It downloads and installs the mod automatically, there is no need to download `quant.ew.zip` manually.
 
-Download and unpack `noita_proxy-win.zip` or `noita_proxy-linux.zip`, depending on your OS. After that, launch the proxy.
-
-
-Proxy is able to download and install the mod automatically. There is no need to download the mod (`quant.ew.zip`) manually.
-
-
-You'll be prompted for a path to `noita.exe` when launching the proxy for the first time.
-It should be detected automatically as long as you use steam version of the game and steam is launched.
-        
-
-## Updating
-
-
-There is a button in bottom-left corner on noita_proxy's main screen that allows to auto-update to a new version when one is available
-
+Then enable "backwash_entangled_worlds" in Noita's mod list. Everyone in the lobby needs this fork, it can't play together with the original.

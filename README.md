@@ -1,3 +1,26 @@
+# Backwash Entangled Worlds
+
+A simple fork of [Noita Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds), created by [IntQuant](https://github.com/IntQuant) and [its contributors](https://github.com/IntQuant/noita_entangled_worlds/graphs/contributors). They made the mod, this fork only adds a few options on top:
+
+ - **Portal revive mode**, Risk of Rain style: portals to holy mountains only work once every living player stands at one. Everyone moves on together, and dead players are revived on arrival.
+ - **More friendly fire options**: damage percentage, separate switches for projectiles, explosions, melee and other damage, no friendly fire in holy mountains, and a list of spells that never (or are the only ones to) hurt other players.
+ - **Share only gold gains**: everyone receives the gold that anyone picks up, but spends their own.
+ - **Jester hat**, two-horned and in two colors of your choice.
+
+Everyone in a lobby needs to use this fork, it can't play together with the original. If something is broken here, please don't report it to the original developers.
+
+## Installing this fork
+
+1. Download `noita_proxy-win.zip` or `noita_proxy-linux.zip` from [this fork's releases](https://github.com/Captain-Backwash/backwash_entangled_worlds/releases/latest) and unpack it into its own folder.
+2. Launch the proxy (`noita_proxy.exe` on Windows, `noita_proxy.x86_64` on Linux). It installs the mod by itself, replacing the original Entangled Worlds if you have it.
+3. In Noita's "Mods" menu, enable unsafe mods, then enable "backwash_entangled_worlds".
+
+To go back to the original, run its proxy, which will offer to install the original mod again.
+
+The rest of this readme is from the original project, and its download links lead there.
+
+---
+
 ## Noita Entangled Worlds - Play Noita not alone
 
 [<img src="https://img.shields.io/liberapay/patrons/bgkillas.svg?logo=liberapay">](https://liberapay.com/bgkillas/) for one of the 2 devs, the other dev does not have the means for donations due to his residence

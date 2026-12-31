@@ -239,6 +239,12 @@ pub fn player_skin_display_color_picker(
         PlayerPicker::PlayerCapeEdge => {
             color_picker(ui, &mut player_color.player_cape_edge);
         }
+        PlayerPicker::JesterLeft => {
+            color_picker(ui, &mut player_color.jester_left);
+        }
+        PlayerPicker::JesterRight => {
+            color_picker(ui, &mut player_color.jester_right);
+        }
         PlayerPicker::None => {}
     }
 }
@@ -284,6 +290,17 @@ pub fn player_select_current_color_slot(
                 clicked = true;
                 appearance.player_picker = PlayerPicker::PlayerCapeEdge
             }
+            ui.checkbox(&mut appearance.jester_hat, tr("Jester-hat"));
+            if appearance.jester_hat {
+                if ui.button(tr("Jester-left-color")).clicked() {
+                    clicked = true;
+                    appearance.player_picker = PlayerPicker::JesterLeft
+                }
+                if ui.button(tr("Jester-right-color")).clicked() {
+                    clicked = true;
+                    appearance.player_picker = PlayerPicker::JesterRight
+                }
+            }
             if let Some(path) = game_save_path {
                 let flags = path.join("save00/persistent/flags");
                 let hat = flags.join("secret_hat").exists();
@@ -311,8 +328,14 @@ pub fn get_player_skin(
     mut img: RgbaImage,
     colors: PlayerPngDesc,
 ) -> ImageBuffer<Rgba<u8>, Vec<u8>> {
-    add_cosmetics(&mut img, &colors.cosmetics);
+    let mut cosmetics = colors.cosmetics;
+    // The jester hat is worn instead of the crown.
+    cosmetics[0] &= !colors.jester_hat;
+    add_cosmetics(&mut img, &cosmetics);
     make_player_image(&mut img, colors.colors);
+    if colors.jester_hat {
+        add_jester_hat(&mut img, &colors.colors);
+    }
     img
 }
 
@@ -346,6 +369,72 @@ pub struct PlayerPngDesc {
     pub(crate) cosmetics: [bool; 3],
     pub(crate) colors: PlayerColor,
     pub(crate) invert_border: bool,
+    pub(crate) jester_hat: bool,
+}
+
+fn darken(color: [f64; 4]) -> [f64; 4] {
+    [color[0] * 0.6, color[1] * 0.6, color[2] * 0.6, color[3]]
+}
+
+const JESTER_BELL: [u8; 4] = [255, 206, 98, 255];
+
+/// Smaller version of the hat for the 7x16 player icon, which has no room around the head.
+fn add_jester_hat(image: &mut RgbaImage, colors: &PlayerColor) {
+    const HAT: [&[u8; 7]; 4] = [b".LL.RR.", b"lLLLRRr", b"l.LLRRr", b"o.....o"];
+    for (y, row) in HAT.iter().enumerate() {
+        for (x, c) in row.iter().enumerate() {
+            let color = match c {
+                b'L' => to_u8(colors.jester_left),
+                b'l' => to_u8(darken(colors.jester_left)),
+                b'R' => to_u8(colors.jester_right),
+                b'r' => to_u8(darken(colors.jester_right)),
+                b'o' => JESTER_BELL,
+                _ => continue,
+            };
+            if let Some(pixel) = image.get_pixel_mut_checked(x as u32, y as u32) {
+                *pixel = Rgba::from(color)
+            }
+        }
+    }
+}
+
+/// Swaps marker colors from scripts/make_jester_hat.py for the chosen ones.
+fn replace_jester_colors(image: &mut RgbaImage, colors: &PlayerColor) {
+    for pixel in image.pixels_mut() {
+        let color = match pixel.0 {
+            [255, 0, 0, 255] => colors.jester_left,
+            [128, 0, 0, 255] => darken(colors.jester_left),
+            [0, 0, 255, 255] => colors.jester_right,
+            [0, 0, 128, 255] => darken(colors.jester_right),
+            _ => continue,
+        };
+        *pixel = Rgba::from(to_u8(color));
+    }
+}
+
+/// Creates the hat's files, or removes them if the player isn't wearing it. The mod checks
+/// whether the xml exists to know if the local player should have the hat.
+fn create_jester_hat(tmp_path: &Path, id: &str, desc: &PlayerPngDesc) {
+    let png = tmp_path.join(format!("tmp/{id}_jester.png"));
+    let xml = tmp_path.join(format!("tmp/{id}_jester.xml"));
+    if !desc.jester_hat {
+        let _ = remove_file(png);
+        let _ = remove_file(xml);
+        return;
+    }
+    let mut img = image::open(tmp_path.join("jester_hat.png"))
+        .unwrap()
+        .into_rgba8();
+    replace_jester_colors(&mut img, &desc.colors);
+    img.save(png).unwrap();
+    edit_by_replacing(
+        tmp_path.join("jester_hat.xml"),
+        xml,
+        &[(
+            "MARKER_JESTER_PNG",
+            format!("mods/quant.ew/files/system/player/tmp/{id}_jester.png"),
+        )],
+    );
 }
 
 fn replace_colors(path: PathBuf, save: PathBuf, rgb: &PlayerColor) {
@@ -389,7 +478,9 @@ pub fn create_player_png(
     );
     player_map.insert(peer, (None, false, false, icon.clone()));
     let inv = rgb.invert_border;
+    let jester_hat = rgb.jester_hat;
     let id = peer.as_hex();
+    create_jester_hat(player_path.parent().unwrap(), &id, rgb);
     let cosmetics = rgb.cosmetics;
     let rgb = rgb.colors;
     let tmp_path = player_path.parent().unwrap();
@@ -525,8 +616,26 @@ pub fn create_player_png(
         tmp_path.join("tmp/".to_owned() + &id.clone() + "_base.xml"),
         &[
             (
+                "MARKER_JESTER_HAT",
+                if jester_hat {
+                    format!(
+                        r#"<SpriteComponent
+        _tags="character,lukki_disable,ew_jester_hat"
+        image_file="mods/quant.ew/files/system/player/tmp/{id}_jester.xml"
+        next_rect_animation=""
+        offset_x="12"
+        offset_y="21"
+        rect_animation="walk"
+        z_index="0.57"
+    ></SpriteComponent>"#
+                    )
+                } else {
+                    String::new()
+                },
+            ),
+            (
                 "MARKER_HAT2_ENABLED",
-                (if cosmetics[0] {
+                (if cosmetics[0] && !jester_hat {
                     "image_file=\"data/enemies_gfx/player_hat2.xml\""
                 } else {
                     ""

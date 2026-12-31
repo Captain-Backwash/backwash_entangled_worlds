@@ -326,6 +326,7 @@ impl App {
                 cosmetics: cosmetics.into(),
                 colors: self.appearance.player_color,
                 invert_border: self.appearance.invert_border,
+                jester_hat: self.appearance.jester_hat,
             },
             noita_port,
         }

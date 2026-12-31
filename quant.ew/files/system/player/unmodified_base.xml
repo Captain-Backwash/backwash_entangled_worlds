@@ -437,6 +437,8 @@
   _enable="0"
     ></SpriteComponent>
 
+    MARKER_JESTER_HAT
+
 <!--    <SpriteComponent
         _tags="character,player_hat2_shadow"
         alpha="1"

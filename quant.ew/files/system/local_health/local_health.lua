@@ -349,7 +349,24 @@ local function no_notplayer()
     end
     GameRemoveFlagRun("ew_flag_heart_picked_up")
     local ent = fake_polymorph_into_entity(entity_name)
+    if ctx.proxy_opt.portal_revive then
+        -- Dead players come back on their own, there is no need to carry them to a heart.
+        local item = EntityGetFirstComponentIncludingDisabled(ent, "ItemComponent")
+        if item ~= nil then
+            ComponentSetValue2(item, "is_pickable", false)
+        end
+    end
     polymorph.switch_entity(ent)
+end
+
+local function revive_from_statue()
+    GameRemoveFlagRun("ew_flag_notplayer_active")
+    GameRemoveFlagRun("ew_flag_heart_picked_up")
+    local ent_rev = fake_unpolymorph()
+    remove_stuff(ent_rev)
+    polymorph.switch_entity(ent_rev)
+    spectate.disable_throwing(false, ctx.my_player.entity)
+    reduce_hp()
 end
 
 rpc.opts_everywhere()
@@ -592,13 +609,7 @@ function module.on_world_update()
         end
 
         if revive_anywhere then
-            GameRemoveFlagRun("ew_flag_notplayer_active")
-            GameRemoveFlagRun("ew_flag_heart_picked_up")
-            local ent_rev = fake_unpolymorph()
-            remove_stuff(ent_rev)
-            polymorph.switch_entity(ent_rev)
-            spectate.disable_throwing(false, ctx.my_player.entity)
-            reduce_hp()
+            revive_from_statue()
             first = false
         else
             local x, y = EntityGetTransform(ctx.my_player.entity)
@@ -607,14 +618,8 @@ function module.on_world_update()
                 if ent_filename == "data/entities/items/pickup/heart_fullhp.xml"
                     or ent_filename == "data/entities/items/pickup/heart_fullhp_temple.xml"
                 then
-                    GameRemoveFlagRun("ew_flag_notplayer_active")
-                    GameRemoveFlagRun("ew_flag_heart_picked_up")
                     EntityKill(ent)
-                    local ent_rev = fake_unpolymorph()
-                    remove_stuff(ent_rev)
-                    polymorph.switch_entity(ent_rev)
-                    spectate.disable_throwing(false, ctx.my_player.entity)
-                    reduce_hp()
+                    revive_from_statue()
                     first = false
                     break
                 end
@@ -641,7 +646,7 @@ function module.on_world_update()
         end
         player_died()
     end
-    if ctx.proxy_opt.no_notplayer and first and notplayer_active then
+    if ctx.proxy_opt.no_notplayer and not ctx.proxy_opt.portal_revive and first and notplayer_active then
         GuiStartFrame(gui)
         local w, h = GuiGetScreenDimensions(gui)
         local note = "Have your friend find your Heart Statue at last point of death, throw at full HP pickup to revive"
@@ -771,6 +776,13 @@ ctx.cap.health = {
     --inflict_damage = module.inflict_damage,
     do_game_over = function(message)
         rpc.trigger_game_over(message)
+    end,
+    -- Only for modes where dead players are heart statues.
+    revive_from_statue = function()
+        rpc.revive_message()
+        revive_from_statue()
+        local _, max_hp = util.get_ent_health(ctx.my_player.entity)
+        util.set_ent_health(ctx.my_player.entity, { max_hp, max_hp })
     end,
     on_poly_death = function()
         local notplayer_active = GameHasFlagRun("ew_flag_notplayer_active")

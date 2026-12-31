@@ -46,6 +46,15 @@ pub struct GameSettings {
     pub timed: Option<bool>,
     pub local_health_alternate_dont_run: Option<bool>,
     pub revive_on_drop: Option<bool>,
+    pub friendly_fire_damage: Option<u32>,
+    pub friendly_fire_projectiles: Option<bool>,
+    pub friendly_fire_explosions: Option<bool>,
+    pub friendly_fire_melee: Option<bool>,
+    pub friendly_fire_other: Option<bool>,
+    pub friendly_fire_in_hm: Option<bool>,
+    pub friendly_fire_spell_list: Option<String>,
+    pub friendly_fire_only_listed_spells: Option<bool>,
+    pub share_gold_gains_only: Option<bool>,
 }
 
 pub struct DefaultSettings {
@@ -81,6 +90,15 @@ pub struct DefaultSettings {
     pub timed: bool,
     pub local_health_alternate_dont_run: bool,
     pub revive_on_drop: bool,
+    pub friendly_fire_damage: u32,
+    pub friendly_fire_projectiles: bool,
+    pub friendly_fire_explosions: bool,
+    pub friendly_fire_melee: bool,
+    pub friendly_fire_other: bool,
+    pub friendly_fire_in_hm: bool,
+    pub friendly_fire_spell_list: String,
+    pub friendly_fire_only_listed_spells: bool,
+    pub share_gold_gains_only: bool,
 }
 
 impl Default for DefaultSettings {
@@ -118,6 +136,15 @@ impl Default for DefaultSettings {
             timed: true,
             local_health_alternate_dont_run: false,
             revive_on_drop: false,
+            friendly_fire_damage: 100,
+            friendly_fire_projectiles: true,
+            friendly_fire_explosions: true,
+            friendly_fire_melee: true,
+            friendly_fire_other: true,
+            friendly_fire_in_hm: true,
+            friendly_fire_spell_list: String::new(),
+            friendly_fire_only_listed_spells: false,
+            share_gold_gains_only: false,
         }
     }
 }
@@ -128,6 +155,7 @@ pub enum LocalHealthMode {
     Alternate,
     PermaDeath,
     PvP,
+    PortalRevive,
 }
 
 #[derive(Debug, Decode, Encode, Clone, Serialize, Deserialize, PartialEq, Eq, Copy)]
@@ -144,6 +172,7 @@ impl GameMode {
             GameMode::LocalHealth(LocalHealthMode::Alternate) => Color32::GREEN,
             GameMode::LocalHealth(LocalHealthMode::PermaDeath) => Color32::ORANGE,
             GameMode::LocalHealth(LocalHealthMode::PvP) => Color32::RED,
+            GameMode::LocalHealth(LocalHealthMode::PortalRevive) => Color32::LIGHT_GREEN,
         }
     }
 }
@@ -156,6 +185,7 @@ impl Display for GameMode {
             GameMode::LocalHealth(LocalHealthMode::Alternate) => "LocalAlternate",
             GameMode::LocalHealth(LocalHealthMode::PermaDeath) => "LocalPermadeath",
             GameMode::LocalHealth(LocalHealthMode::PvP) => "PvP",
+            GameMode::LocalHealth(LocalHealthMode::PortalRevive) => "LocalPortalRevive",
         };
         write!(f, "{desc}")
     }
@@ -171,6 +201,7 @@ impl FromStr for GameMode {
             "LocalAlternate" => Ok(GameMode::LocalHealth(LocalHealthMode::Alternate)),
             "LocalPermadeath" => Ok(GameMode::LocalHealth(LocalHealthMode::PermaDeath)),
             "PvP" => Ok(GameMode::LocalHealth(LocalHealthMode::PvP)),
+            "LocalPortalRevive" => Ok(GameMode::LocalHealth(LocalHealthMode::PortalRevive)),
             _ => Err(()),
         }
     }
@@ -214,6 +245,13 @@ impl GameSettings {
                                 &mut temp,
                                 GameMode::LocalHealth(LocalHealthMode::PvP),
                                 "PvP",
+                            )
+                            .changed()
+                        || ui
+                            .radio_value(
+                                &mut temp,
+                                GameMode::LocalHealth(LocalHealthMode::PortalRevive),
+                                tr("Local-health-portal"),
                             )
                             .changed()
                     {
@@ -309,6 +347,20 @@ impl GameSettings {
                             }
                             LocalHealthMode::PermaDeath => {
                                 ui.label(tr("local_health_desc_1"));
+                            }
+
+                            LocalHealthMode::PortalRevive => {
+                                ui.label(tr("local_health_desc_1"));
+                                ui.label(tr("portal_revive_desc_1"));
+                                ui.label(tr("portal_revive_desc_2"));
+                                ui.add_space(5.0);
+                                ui.label(tr("Health-percent-lost-on-reviving"));
+                                let mut temp = game_settings
+                                    .health_lost_on_revive
+                                    .unwrap_or(def.health_lost_on_revive);
+                                if ui.add(Slider::new(&mut temp, 0..=100)).changed() {
+                                    game_settings.health_lost_on_revive = Some(temp)
+                                }
                             }
 
                             LocalHealthMode::PvP => {
@@ -476,7 +528,7 @@ impl GameSettings {
                 let mut temp = game_settings
                     .spell_ban_list
                     .clone()
-                    .unwrap_or(def.spell_ban_list);
+                    .unwrap_or(def.spell_ban_list.clone());
                 ui.label("spell ban list, by internal names, comma separated");
                 if ui
                     .add_sized(
@@ -502,11 +554,26 @@ impl GameSettings {
                 if ui.checkbox(&mut temp, tr("Enable-friendly-fire")).changed() {
                     game_settings.friendly_fire = Some(temp)
                 }
+                if temp {
+                    ui.indent("friendly_fire_options", |ui| {
+                        game_settings.show_friendly_fire_editor(ui, &def)
+                    });
+                }
             }
             {
                 let mut temp = game_settings.share_gold.unwrap_or(def.share_gold);
                 if ui.checkbox(&mut temp, "Share Gold").changed() {
                     game_settings.share_gold = Some(temp)
+                }
+                if temp {
+                    ui.indent("share_gold_options", |ui| {
+                        checkbox_opt(
+                            ui,
+                            &mut game_settings.share_gold_gains_only,
+                            def.share_gold_gains_only,
+                            "share_gold_gains_only",
+                        )
+                    });
                 }
             }
             {
@@ -577,5 +644,84 @@ impl GameSettings {
                 *game_settings = GameSettings::default()
             }
         });
+    }
+
+    fn show_friendly_fire_editor(&mut self, ui: &mut Ui, def: &DefaultSettings) {
+        let mut damage = self
+            .friendly_fire_damage
+            .unwrap_or(def.friendly_fire_damage);
+        if ui
+            .add(
+                Slider::new(&mut damage, 0..=500)
+                    .suffix("%")
+                    .text(tr("friendly_fire_damage")),
+            )
+            .changed()
+        {
+            self.friendly_fire_damage = Some(damage)
+        }
+        for (setting, default, text_id) in [
+            (
+                &mut self.friendly_fire_projectiles,
+                def.friendly_fire_projectiles,
+                "friendly_fire_projectiles",
+            ),
+            (
+                &mut self.friendly_fire_explosions,
+                def.friendly_fire_explosions,
+                "friendly_fire_explosions",
+            ),
+            (
+                &mut self.friendly_fire_melee,
+                def.friendly_fire_melee,
+                "friendly_fire_melee",
+            ),
+            (
+                &mut self.friendly_fire_other,
+                def.friendly_fire_other,
+                "friendly_fire_other",
+            ),
+            (
+                &mut self.friendly_fire_in_hm,
+                def.friendly_fire_in_hm,
+                "friendly_fire_in_hm",
+            ),
+        ] {
+            checkbox_opt(ui, setting, default, text_id);
+        }
+        let only_listed = self
+            .friendly_fire_only_listed_spells
+            .unwrap_or(def.friendly_fire_only_listed_spells);
+        ui.label(tr(if only_listed {
+            "friendly_fire_spell_list_only"
+        } else {
+            "friendly_fire_spell_list_except"
+        }));
+        let mut spells = self
+            .friendly_fire_spell_list
+            .clone()
+            .unwrap_or(def.friendly_fire_spell_list.clone());
+        if ui
+            .add_sized(
+                [ui.available_width() - 30.0, 20.0],
+                TextEdit::singleline(&mut spells).hint_text("BOMB, NUKE, LIGHT_BULLET"),
+            )
+            .changed()
+        {
+            self.friendly_fire_spell_list = Some(spells)
+        }
+        checkbox_opt(
+            ui,
+            &mut self.friendly_fire_only_listed_spells,
+            def.friendly_fire_only_listed_spells,
+            "friendly_fire_only_listed_spells",
+        );
+    }
+}
+
+fn checkbox_opt(ui: &mut Ui, setting: &mut Option<bool>, default: bool, text_id: &str) {
+    let mut temp = setting.unwrap_or(default);
+    if ui.checkbox(&mut temp, tr(text_id)).changed() {
+        *setting = Some(temp)
     }
 }

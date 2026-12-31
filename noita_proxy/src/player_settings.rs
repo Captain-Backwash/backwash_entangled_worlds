@@ -20,6 +20,7 @@ pub struct PlayerAppearance {
     pub hue: f64,
     pub cosmetics: (bool, bool, bool),
     pub invert_border: bool,
+    pub jester_hat: bool,
 }
 
 impl PlayerAppearance {
@@ -44,6 +45,7 @@ impl PlayerAppearance {
             cosmetics: cosmetics.into(),
             colors: self.player_color,
             invert_border: self.invert_border,
+            jester_hat: self.jester_hat,
         }
     }
 
@@ -85,6 +87,12 @@ impl PlayerAppearance {
                 PlayerPicker::PlayerMain => {
                     shift_hue(diff, &mut self.player_color.player_main);
                 }
+                PlayerPicker::JesterLeft => {
+                    shift_hue(diff, &mut self.player_color.jester_left);
+                }
+                PlayerPicker::JesterRight => {
+                    shift_hue(diff, &mut self.player_color.jester_right);
+                }
                 PlayerPicker::None => {
                     shift_hue(diff, &mut self.player_color.player_main);
                     shift_hue(diff, &mut self.player_color.player_alt);
@@ -92,6 +100,8 @@ impl PlayerAppearance {
                     shift_hue(diff, &mut self.player_color.player_forearm);
                     shift_hue(diff, &mut self.player_color.player_cape);
                     shift_hue(diff, &mut self.player_color.player_cape_edge);
+                    shift_hue(diff, &mut self.player_color.jester_left);
+                    shift_hue(diff, &mut self.player_color.jester_right);
                 }
             }
         }
@@ -122,11 +132,13 @@ impl Default for PlayerAppearance {
             hue: 0.0,
             cosmetics: (true, true, true),
             invert_border: false,
+            jester_hat: false,
         }
     }
 }
 
 #[derive(Debug, Serialize, Deserialize, Decode, Encode, Copy, Clone)]
+#[serde(default)]
 pub struct PlayerColor {
     pub player_main: [f64; 4],
     pub player_alt: [f64; 4],
@@ -134,6 +146,8 @@ pub struct PlayerColor {
     pub player_cape: [f64; 4],
     pub player_cape_edge: [f64; 4],
     pub player_forearm: [f64; 4],
+    pub jester_left: [f64; 4],
+    pub jester_right: [f64; 4],
 }
 
 impl Default for PlayerColor {
@@ -145,6 +159,8 @@ impl Default for PlayerColor {
             player_cape: [118.0, 84.0, 127.0, 255.0],
             player_cape_edge: [154.0, 111.0, 155.0, 255.0],
             player_forearm: [158.0, 115.0, 154.0, 255.0],
+            jester_left: [200.0, 40.0, 50.0, 255.0],
+            jester_right: [240.0, 190.0, 60.0, 255.0],
         }
     }
 }
@@ -170,4 +186,6 @@ pub enum PlayerPicker {
     PlayerCape,
     PlayerCapeEdge,
     PlayerForearm,
+    JesterLeft,
+    JesterRight,
 }

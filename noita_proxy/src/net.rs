@@ -1021,7 +1021,64 @@ impl NetManager {
             settings.friendly_fire.unwrap_or(def.friendly_fire)
                 || mode == GameMode::LocalHealth(LocalHealthMode::PvP),
         );
-        state.try_ws_write_option("share_gold", settings.share_gold.unwrap_or(def.share_gold));
+        if settings.friendly_fire.unwrap_or(def.friendly_fire) {
+            state.try_ws_write_option("friendly_fire_custom", true);
+            state.try_ws_write_option(
+                "friendly_fire_damage",
+                settings
+                    .friendly_fire_damage
+                    .unwrap_or(def.friendly_fire_damage),
+            );
+            for (key, setting, default) in [
+                (
+                    "friendly_fire_projectiles",
+                    settings.friendly_fire_projectiles,
+                    def.friendly_fire_projectiles,
+                ),
+                (
+                    "friendly_fire_explosions",
+                    settings.friendly_fire_explosions,
+                    def.friendly_fire_explosions,
+                ),
+                (
+                    "friendly_fire_melee",
+                    settings.friendly_fire_melee,
+                    def.friendly_fire_melee,
+                ),
+                (
+                    "friendly_fire_other",
+                    settings.friendly_fire_other,
+                    def.friendly_fire_other,
+                ),
+                (
+                    "friendly_fire_in_hm",
+                    settings.friendly_fire_in_hm,
+                    def.friendly_fire_in_hm,
+                ),
+                (
+                    "friendly_fire_only_listed_spells",
+                    settings.friendly_fire_only_listed_spells,
+                    def.friendly_fire_only_listed_spells,
+                ),
+            ] {
+                state.try_ws_write_option(key, setting.unwrap_or(default));
+            }
+            // Options are sent space separated, so the value can't contain any whitespace.
+            let spells: String = settings
+                .friendly_fire_spell_list
+                .as_ref()
+                .unwrap_or(&def.friendly_fire_spell_list)
+                .split_whitespace()
+                .collect();
+            state.try_ws_write_option("friendly_fire_spell_list", spells.as_str());
+        }
+        let share_gold = settings.share_gold.unwrap_or(def.share_gold);
+        let gains_only = settings
+            .share_gold_gains_only
+            .unwrap_or(def.share_gold_gains_only);
+        // These two are different ways of syncing gold, so only one of them can be active.
+        state.try_ws_write_option("share_gold", share_gold && !gains_only);
+        state.try_ws_write_option("share_gold_gains", share_gold && gains_only);
         state.try_ws_write_option(
             "same_loadout",
             settings.same_loadout.unwrap_or(def.same_loadout),
@@ -1071,6 +1128,19 @@ impl NetManager {
                     );
                 }
                 LocalHealthMode::PermaDeath => state.try_ws_write_option("perma_death", true),
+                LocalHealthMode::PortalRevive => {
+                    // Dead players are heart statues, like in Alternate, but the statue just waits
+                    // for the others to reach the next holy mountain.
+                    state.try_ws_write_option("no_notplayer", true);
+                    state.try_ws_write_option("local_health_alternate_dont_run", true);
+                    state.try_ws_write_option("portal_revive", true);
+                    state.try_ws_write_option(
+                        "health_lost_on_revive",
+                        settings
+                            .health_lost_on_revive
+                            .unwrap_or(def.health_lost_on_revive),
+                    );
+                }
                 LocalHealthMode::Alternate => {
                     state.try_ws_write_option("no_notplayer", true);
                     state.try_ws_write_option(

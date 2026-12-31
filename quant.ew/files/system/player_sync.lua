@@ -52,6 +52,57 @@ function rpc.send_money_and_ingestion(money, delta, ingestion_size)
     end
 end
 
+-- Sharing only gold gains. Everyone has their own wallet, and tells the others whenever it grows.
+
+-- What our wallet should contain. Outlives the wallet itself, which is gone while polymorphed or dead.
+local my_gold
+local wallet_entity
+local unsent_gains = 0
+-- Gains that arrived before we got to see our own wallet for the first time.
+local early_gains = 0
+
+rpc.opts_reliable()
+function rpc.gained_gold(amount)
+    if my_gold == nil then
+        early_gains = early_gains + amount
+        return
+    end
+    -- Our own gains since the last frame still have to be noticed, so change both by the same amount.
+    my_gold = my_gold + amount
+    if wallet_entity == ctx.my_player.entity and EntityGetIsAlive(wallet_entity) then
+        local wallet = EntityGetFirstComponentIncludingDisabled(wallet_entity, "WalletComponent")
+        if wallet ~= nil then
+            ComponentSetValue2(wallet, "money", ComponentGetValue2(wallet, "money") + amount)
+        end
+    end
+end
+
+local function share_gold_gains()
+    local entity = ctx.my_player.entity
+    local wallet = EntityGetFirstComponentIncludingDisabled(entity, "WalletComponent")
+    if wallet ~= nil then
+        if my_gold == nil then
+            my_gold = ComponentGetValue2(wallet, "money") + early_gains
+            ComponentSetValue2(wallet, "money", my_gold)
+        elseif wallet_entity ~= entity then
+            -- We've become a different entity, that isn't a gain.
+            ComponentSetValue2(wallet, "money", my_gold)
+        else
+            local money = ComponentGetValue2(wallet, "money")
+            if money > my_gold then
+                unsent_gains = unsent_gains + money - my_gold
+            end
+            my_gold = money
+        end
+        wallet_entity = entity
+        last_money = my_gold
+    end
+    if unsent_gains > 0 and GameGetFrameNum() % 30 == 11 then
+        rpc.gained_gold(unsent_gains)
+        unsent_gains = 0
+    end
+end
+
 local wait_on_send = 0
 
 function rpc.request_items(peer_id)
@@ -286,6 +337,10 @@ function module.on_world_update()
             end
             ::continue::
         end
+    end
+
+    if ctx.proxy_opt.share_gold_gains then
+        share_gold_gains()
     end
 
     if GameGetFrameNum() % 37 == 9 then

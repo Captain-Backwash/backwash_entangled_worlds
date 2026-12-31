@@ -77,6 +77,9 @@ local function load_modules()
         ctx.load_system("spectator_helps")
         ctx.load_system("end_fight")
         ctx.load_system("heart_statue")
+        if ctx.proxy_opt.portal_revive then
+            ctx.load_system("portal_revive")
+        end
     end
 
     ctx.dofile_and_add_hooks("mods/quant.ew/files/system/nickname.lua")
@@ -148,6 +151,7 @@ local function load_modules()
     ctx.load_system("sampo")
     ctx.load_system("meat")
     ctx.load_system("boss_damage")
+    ctx.load_system("friendly_fire")
     if ctx.proxy_opt.pvp then
         ctx.load_system("pvp")
     end
@@ -451,7 +455,7 @@ function OnPlayerSpawned(player_entity) -- This runs when player entity has been
     ctx.hook.on_local_player_spawn(my_player)
     ctx.hook.on_should_send_updates()
 
-    GamePrint("Noita Entangled Worlds version " .. version)
+    GamePrint("Backwash Entangled Worlds version " .. version)
 
     OnPausedChanged(false, false)
 

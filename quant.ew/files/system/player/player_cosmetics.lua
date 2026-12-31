@@ -51,7 +51,36 @@ function cos.player_color(player_entity)
     EntityAddChild(player_entity, cape2)
 end
 
+local function jester_hat_file()
+    return "mods/quant.ew/files/system/player/tmp/" .. ctx.my_id .. "_jester.xml"
+end
+
+-- The jester hat is worn instead of the crown.
+local function crown_hidden()
+    return ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_crown") or ModDoesFileExist(jester_hat_file())
+end
+
+local function update_jester_hat(player_entity)
+    -- The hat is saved together with the player, but might have been taken off since then.
+    local hat = EntityGetFirstComponentIncludingDisabled(player_entity, "SpriteComponent", "ew_jester_hat")
+    if hat ~= nil then
+        EntityRemoveComponent(player_entity, hat)
+    end
+    if ModDoesFileExist(jester_hat_file()) then
+        EntityAddComponent2(player_entity, "SpriteComponent", {
+            _tags = "character,lukki_disable,ew_jester_hat",
+            image_file = jester_hat_file(),
+            offset_x = 12,
+            offset_y = 21,
+            rect_animation = "walk",
+            next_rect_animation = "",
+            z_index = 0.57,
+        })
+    end
+end
+
 function cos.player_cosmetics(player_entity)
+    update_jester_hat(player_entity)
     local player_components = EntityGetAllComponents(player_entity)
     if player_components ~= nil then
         for _, comp in ipairs(player_components) do
@@ -67,7 +96,7 @@ function cos.player_cosmetics(player_entity)
                 EntitySetComponentIsEnabled(player_entity, comp, false)
             elseif
                 ComponentGetValue2(comp, "image_file") == "data/enemies_gfx/player_hat2.xml"
-                and ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_crown")
+                and crown_hidden()
             then
                 EntitySetComponentIsEnabled(player_entity, comp, false)
             end
@@ -80,7 +109,7 @@ function cos.send_player_cosmetics(id)
         id,
         ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_amulet"),
         ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_amulet_gem"),
-        ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_crown")
+        crown_hidden()
     )
 end
 
@@ -109,7 +138,7 @@ function cos.set_cosmetics_locally(id)
         id,
         ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_amulet"),
         ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_amulet_gem"),
-        ModDoesFileExist("mods/quant.ew/files/system/player/tmp/no_crown")
+        crown_hidden()
     )
 end
 
