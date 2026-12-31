@@ -1,4 +1,4 @@
-## Backwash Entangled Worlds v100.0.0
+## Backwash Entangled Worlds v100.0.1
 
 A simple fork of [Noita Entangled Worlds](https://github.com/IntQuant/noita_entangled_worlds) v1.6.8 by IntQuant and contributors, who made the mod. This fork only adds:
 
